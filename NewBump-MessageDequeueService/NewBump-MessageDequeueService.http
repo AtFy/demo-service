@@ -1,0 +1,6 @@
+@NewBump_MessageDequeueService_HostAddress = http://localhost:5223
+
+GET {{NewBump_MessageDequeueService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
