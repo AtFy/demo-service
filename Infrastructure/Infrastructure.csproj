@@ -14,9 +14,16 @@
     <ItemGroup>
       <Folder Include="ExternalApi\" />
       <Folder Include="Kafka\" />
-      <Folder Include="MariaDB\" />
       <Folder Include="Redis\" />
       <Folder Include="Services\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0-rc.1.efcore.9.0.0" />
     </ItemGroup>
 
 </Project>

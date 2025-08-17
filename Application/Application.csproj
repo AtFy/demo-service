@@ -12,7 +12,9 @@
 
     <ItemGroup>
       <Folder Include="Exceptions\" />
-      <Folder Include="Interfaces\Infrastructure\" />
+      <Folder Include="Interfaces\Infrastructure\ExternalApi\" />
+      <Folder Include="Interfaces\Infrastructure\Kafka\" />
+      <Folder Include="Interfaces\Infrastructure\Redis\" />
       <Folder Include="UseCases\Interfaces\" />
     </ItemGroup>
 
