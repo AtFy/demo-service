@@ -1,7 +1,9 @@
 ﻿using Application.Interfaces.Infrastructure.MariaDB;
+using Application.Interfaces.Infrastructure.Redis;
 using Infrastructure;
 using Infrastructure.MariaDB;
 using Infrastructure.MariaDB.Repositories;
+using Infrastructure.Redis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Polly;
@@ -28,7 +30,8 @@ public static class AppConfigurator
 
     private static WebApplicationBuilder RegisterInfrastructure(this WebApplicationBuilder builder) => builder
         .RegisterHttpClient()
-        .RegisterMariaDb();
+        .RegisterMariaDb()
+        .RegisterRedis();
     
 
     private static WebApplicationBuilder RegisterHttpClient(this WebApplicationBuilder builder)
@@ -45,6 +48,18 @@ public static class AppConfigurator
                 //handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
                 return handler;
             });
+
+        return builder;
+    }
+
+    private static WebApplicationBuilder RegisterRedis(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = builder.Configuration.GetConnectionString("Redis");
+        });
+
+        builder.Services.AddScoped<IRedisClient, RedisClient>();
 
         return builder;
     }

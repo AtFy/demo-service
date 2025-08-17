@@ -14,7 +14,6 @@
     <ItemGroup>
       <Folder Include="ExternalApi\" />
       <Folder Include="Kafka\" />
-      <Folder Include="Redis\" />
       <Folder Include="Services\" />
     </ItemGroup>
 
@@ -23,6 +22,7 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
+      <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.8" />
       <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0-rc.1.efcore.9.0.0" />
     </ItemGroup>
 
