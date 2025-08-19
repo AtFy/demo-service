@@ -1,5 +1,5 @@
-﻿using Application.UseCases.Interfaces;
-using Infrastructure.UseCaseExecutors.Interfaces;
+﻿using Application.Interfaces.Infrastructure.UseCaseExecutors;
+using Application.UseCases.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure.UseCaseExecutors;

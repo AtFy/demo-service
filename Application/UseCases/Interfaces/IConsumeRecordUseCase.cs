@@ -2,7 +2,7 @@
 
 namespace Application.UseCases.Interfaces;
 
-public interface IConsumeRecordUseCase : IUseCase<Unit, Unit>
+public interface IConsumeRecordUseCase : IUseCase<Chat, Unit>
 {
     
 }

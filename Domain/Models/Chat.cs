@@ -10,17 +10,18 @@ public class Chat
     }
     
     public long Id { get; init; }
-    public bool IsBumped { get; private set; }
+    
+    public DateTime? NextActionTime { get; private set; } = null;
 
-    public DateTime? NextActionTime { get; private set; }
+    public Guid? NextActionId { get; private set; } = null;
 
-    public Guid? NextActionId { get; private set; }
+    public State? CurrentState { get; private set; } = null;
 
-    public State CurrentState { get; private set; }
+    public int? RunningTemplateId { get; private set; } = null;
 
-    public int? RunningTemplateId { get; private set; }
+    public int? TemplateId { get; private set; } = null;
 
-    public int? TemplateId { get; private set; }
+    public bool IsBumped() => CurrentState == State.InProgress;
 
     public Task CancelBump()
     {
@@ -30,7 +31,6 @@ public class Chat
         RunningTemplateId = null;
         TemplateId = null;
         
-        IsBumped = false;
         CurrentState = State.Finished;
         
         return Task.CompletedTask;
@@ -41,7 +41,6 @@ public class Chat
         int runningTemplateId,
         int templateId)
     {
-        IsBumped = true;
         CurrentState = State.InProgress;
 
         NextActionId = nextActionId;

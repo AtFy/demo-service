@@ -1,6 +1,6 @@
 ﻿using Application.UseCases.Interfaces;
 
-namespace Infrastructure.UseCaseExecutors.Interfaces;
+namespace Application.Interfaces.Infrastructure.UseCaseExecutors;
 
 public interface IUseCaseExecutor
 {

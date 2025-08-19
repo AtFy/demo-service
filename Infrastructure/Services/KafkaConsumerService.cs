@@ -1,5 +1,9 @@
 ﻿using System.Collections.Concurrent;
+using Application.Interfaces.Infrastructure.UseCaseExecutors;
+using Application.UseCases.Interfaces;
 using Confluent.Kafka;
+using Domain.Models;
+using Infrastructure.Dto.DtoMappers.Interfaces;
 using Infrastructure.Kafka.Interfaces;
 using Microsoft.Extensions.Hosting;
 
@@ -7,9 +11,13 @@ namespace Infrastructure.Services;
 
 public class KafkaConsumerService : BackgroundService
 {
-    public KafkaConsumerService(IKafkaConsumerClient<Ignore, string> client)
+    public KafkaConsumerService(IKafkaConsumerClient<Ignore, string> client,
+        IUseCaseExecutor useCaseExecutor,
+        IDtoMapper dtoMapper)
     {
         _client = client;
+        _useCaseExecutor = useCaseExecutor;
+        _dtoMapper = dtoMapper;
     }
 
     private const int WORKERS_COUNT = 3;
@@ -17,6 +25,9 @@ public class KafkaConsumerService : BackgroundService
     private readonly IKafkaConsumerClient<Ignore, string> _client;
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _processingQueue = new(1000);
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _commitQueue = new(1000);
+
+    private readonly IUseCaseExecutor _useCaseExecutor;
+    private readonly IDtoMapper _dtoMapper;
 
 
     /// <inheritdoc />
@@ -60,8 +71,8 @@ public class KafkaConsumerService : BackgroundService
                 // TODO: logging.
                 Console.WriteLine($"[Worker {workerId}] {consumeResult.Message.Value}");
 
-                // TODO: CALL USE CASE. 
-                await Task.Delay(100);
+                var chat = await _dtoMapper.ConvertToModel(consumeResult.Message.Value);
+                await _useCaseExecutor.Execute<IConsumeRecordUseCase, Domain.Models.Chat, Unit>(chat);
 
                 _commitQueue.Add(consumeResult, stoppingToken);
             }

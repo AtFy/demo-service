@@ -3,10 +3,13 @@ using Api.Exceptions;
 using Application.Interfaces.Infrastructure.ExternalApi;
 using Application.Interfaces.Infrastructure.MariaDB;
 using Application.Interfaces.Infrastructure.Redis;
+using Application.Interfaces.Infrastructure.UseCaseExecutors;
 using Application.UseCases;
 using Application.UseCases.Interfaces;
 using Confluent.Kafka;
 using Infrastructure;
+using Infrastructure.Dto.DtoMappers;
+using Infrastructure.Dto.DtoMappers.Interfaces;
 using Infrastructure.ExternalApi;
 using Infrastructure.ExternalApi.Interfaces;
 using Infrastructure.Kafka;
@@ -17,7 +20,6 @@ using Infrastructure.MariaDB.Repositories;
 using Infrastructure.Redis;
 using Infrastructure.Services;
 using Infrastructure.UseCaseExecutors;
-using Infrastructure.UseCaseExecutors.Interfaces;
 using Microsoft.AspNetCore.Mvc.TagHelpers.Cache;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -38,11 +40,19 @@ public static class AppConfigurator
         builder
             .RegisterUseCaseExecutor()
             .RegisterUseCases()
-            .RegisterInfrastructure();
+            .RegisterInfrastructure()
+            .RegisterMappers();
         
         return builder.Build();
     }
 
+    private static WebApplicationBuilder RegisterMappers(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddScoped<IDtoMapper, DtoMapper>();
+
+        return builder;
+    }
+    
     private static WebApplicationBuilder RegisterUseCaseExecutor(this WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<IUseCaseExecutor, UseCaseExecutor>();
