@@ -1,0 +1,55 @@
+﻿namespace Domain.Models;
+
+public class Chat
+{
+    public enum State
+    {
+        InProgress,
+        Finished,
+        PendingFinish
+    }
+    
+    public long Id { get; init; }
+    public bool IsBumped { get; private set; }
+
+    public DateTime? NextActionTime { get; private set; }
+
+    public Guid? NextActionId { get; private set; }
+
+    public State CurrentState { get; private set; }
+
+    public int? RunningTemplateId { get; private set; }
+
+    public int? TemplateId { get; private set; }
+
+    public Task CancelBump()
+    {
+        NextActionTime = null;
+        NextActionId = null;
+        
+        RunningTemplateId = null;
+        TemplateId = null;
+        
+        IsBumped = false;
+        CurrentState = State.Finished;
+        
+        return Task.CompletedTask;
+    }
+
+    public Task StartBump(DateTime nextActionTime, 
+        Guid nextActionId,
+        int runningTemplateId,
+        int templateId)
+    {
+        IsBumped = true;
+        CurrentState = State.InProgress;
+
+        NextActionId = nextActionId;
+        NextActionTime = nextActionTime;
+        
+        RunningTemplateId = runningTemplateId;
+        TemplateId = templateId;
+
+        return Task.CompletedTask;
+    } 
+}

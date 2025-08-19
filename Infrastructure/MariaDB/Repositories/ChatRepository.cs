@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Infrastructure.MariaDB;
+using Infrastructure.MariaDB.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.MariaDB.Repositories;

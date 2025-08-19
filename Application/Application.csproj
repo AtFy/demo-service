@@ -12,9 +12,7 @@
 
     <ItemGroup>
       <Folder Include="Exceptions\" />
-      <Folder Include="Interfaces\Infrastructure\ExternalApi\" />
       <Folder Include="Interfaces\Infrastructure\Kafka\" />
-      <Folder Include="UseCases\Interfaces\" />
     </ItemGroup>
 
 </Project>

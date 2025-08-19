@@ -15,9 +15,6 @@
       <Folder Include="Controllers\" />
       <Folder Include="Dto\InputDto\" />
       <Folder Include="Dto\Mappers\Interfaces\" />
-      <Folder Include="Exceptions\" />
-      <Folder Include="Infrastructure\" />
-      <Folder Include="UseCaseExecutors\Interfaces\" />
     </ItemGroup>
 
     <ItemGroup>

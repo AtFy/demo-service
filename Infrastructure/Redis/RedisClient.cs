@@ -11,4 +11,16 @@ public class RedisClient : IRedisClient
     }
 
     private readonly IDistributedCache _cache;
+
+    /// <inheritdoc />
+    public async Task<Domain.Models.Chat?> TryGetRecord(long id)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <inheritdoc />
+    public async Task AddRecord(Domain.Models.Chat chat)
+    {
+        throw new NotImplementedException();
+    }
 }

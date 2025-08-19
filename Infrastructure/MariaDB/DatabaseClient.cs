@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Infrastructure.MariaDB;
+using Infrastructure.MariaDB.Interfaces;
 
 namespace Infrastructure.MariaDB;
 
