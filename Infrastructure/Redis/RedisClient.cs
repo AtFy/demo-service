@@ -17,6 +17,12 @@ public class RedisClient : IRedisClient
     private readonly IDistributedCache _cache;
     private readonly IDtoMapper _dtoMapper;
 
+    // TODO: Possibly move to config.
+    private readonly DistributedCacheEntryOptions _cacheEntryOptions = new()
+    {
+        AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
+    };
+
     /// <inheritdoc />
     public async Task<Domain.Models.Chat?> TryGetRecord(long id)
     {
@@ -35,6 +41,6 @@ public class RedisClient : IRedisClient
     {
         var redisRecordDto = await _dtoMapper.ConvertToDto(chat);
 
-        await _cache.SetAsync(redisRecordDto);
+        await _cache.SetAsync(redisRecordDto, _cacheEntryOptions);
     }
 }

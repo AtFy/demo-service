@@ -2,5 +2,5 @@
 
 public interface INewBumpCanvasApiClient
 {
-    
+    public Task CancelBump(long chatId);
 }

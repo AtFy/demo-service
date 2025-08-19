@@ -2,5 +2,5 @@
 
 public interface INewBumpCanvasApiClientRequestProducer
 {
-    
+    public Task<HttpRequestMessage> CreateRequestCancelBump(long chatId);
 }
