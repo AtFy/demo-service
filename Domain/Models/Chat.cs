@@ -23,6 +23,12 @@ public class Chat
 
     public bool IsBumped() => CurrentState == State.InProgress;
 
+    public bool IsFullState() => !IsBumped() || (TemplateId is not null 
+                                                 && RunningTemplateId is not null 
+                                                 && CurrentState is not null 
+                                                 && NextActionId is not null 
+                                                 && NextActionTime is not null);
+
     public Task CancelBump()
     {
         NextActionTime = null;
@@ -50,5 +56,17 @@ public class Chat
         TemplateId = templateId;
 
         return Task.CompletedTask;
-    } 
+    }
+
+    public Task SyncState()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Chat AsBumped()
+    {
+        CurrentState = State.InProgress;
+
+        return this;
+    }
 }

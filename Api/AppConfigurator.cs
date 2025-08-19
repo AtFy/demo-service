@@ -62,11 +62,15 @@ public static class AppConfigurator
 
     private static WebApplicationBuilder RegisterUseCases(this WebApplicationBuilder builder)
     {
-        builder.Services.AddScoped<ICacheCurrentChatStateUseCase, CacheCurrentChatStateUseCase>();
+        builder.Services.AddScoped<IConsumeRecordUseCase, ConsumeRecordUseCase>();
+        
         builder.Services.AddScoped<ICancelBumpUseCase, CancelBumpUseCase>();
+        
+        builder.Services.AddScoped<ITryFindRecordUseCase, TryFindRecordUseCase>();
         builder.Services.AddScoped<ITryFindRedisRecordUseCase, TryFindRedisRecordUseCase>();
         builder.Services.AddScoped<ITryFindDatabaseRecordUseCase, TryFindDatabaseRecordUseCase>();
-        builder.Services.AddScoped<IConsumeRecordUseCase, ConsumeRecordUseCase>();
+        
+        builder.Services.AddScoped<IAddCacheRecordUseCase, AddCacheRecordUseCase>();
 
         return builder;
     }

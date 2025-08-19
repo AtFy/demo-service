@@ -71,7 +71,7 @@ public class KafkaConsumerService : BackgroundService
                 // TODO: logging.
                 Console.WriteLine($"[Worker {workerId}] {consumeResult.Message.Value}");
 
-                var chat = await _dtoMapper.ConvertToModel(consumeResult.Message.Value);
+                var chat = await _dtoMapper.ConvertToModel(consumeResult);
                 await _useCaseExecutor.Execute<IConsumeRecordUseCase, Domain.Models.Chat, Unit>(chat);
 
                 _commitQueue.Add(consumeResult, stoppingToken);
