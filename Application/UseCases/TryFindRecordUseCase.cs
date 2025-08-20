@@ -1,5 +1,4 @@
-﻿using Application.Interfaces.Infrastructure.Redis;
-using Application.Interfaces.Infrastructure.UseCaseExecutors;
+﻿using Application.Interfaces.Infrastructure.UseCaseExecutors;
 using Application.UseCases.Interfaces;
 using Domain.Models;
 
@@ -15,8 +14,9 @@ public class TryFindRecordUseCase : ITryFindRecordUseCase
     private readonly IUseCaseExecutor _useCaseExecutor;
 
     /// <inheritdoc />
-    public async Task<Chat?> Execute(long request) =>
-        await _useCaseExecutor.Execute<ITryFindRedisRecordUseCase, long, Chat?>(request)
-        ?? await _useCaseExecutor.Execute<ITryFindDatabaseRecordUseCase, long, Chat?>(request);
-
+    public async Task<Chat?> Execute(long request)
+    {
+        return await _useCaseExecutor.Execute<ITryFindRedisRecordUseCase, long, Chat?>(request)
+               ?? await _useCaseExecutor.Execute<ITryFindDatabaseRecordUseCase, long, Chat?>(request);
+    }
 }

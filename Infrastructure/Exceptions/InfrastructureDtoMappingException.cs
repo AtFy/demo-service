@@ -1,6 +1,4 @@
-﻿using System.Reflection;
-
-namespace Infrastructure.Exceptions;
+﻿namespace Infrastructure.Exceptions;
 
 /// <summary>
 /// Couldn't map dto to domain model.

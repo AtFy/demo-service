@@ -1,5 +1,4 @@
-﻿using Application.Interfaces.Infrastructure.MariaDB;
-using Infrastructure.MariaDB.Entities;
+﻿using Infrastructure.MariaDB.Entities;
 using Infrastructure.MariaDB.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +14,8 @@ public class ChatRepository : IChatRepository
     private readonly NewBumpContext _db;
 
     /// <inheritdoc />
-    public async Task<Chat?> TryGetChatRecord(long id) =>
-        await _db.Chats.SingleOrDefaultAsync(el => el.Id == id.ToString());
+    public async Task<Chat?> TryGetChatRecord(long id)
+    {
+        return await _db.Chats.SingleOrDefaultAsync(el => el.Id == id.ToString());
+    }
 }

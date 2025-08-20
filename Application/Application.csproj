@@ -7,12 +7,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Domain\Domain.csproj" />
+        <ProjectReference Include="..\Domain\Domain.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Exceptions\" />
-      <Folder Include="Interfaces\Infrastructure\Kafka\" />
+        <Folder Include="Exceptions\"/>
+        <Folder Include="Interfaces\Infrastructure\Kafka\"/>
     </ItemGroup>
 
 </Project>

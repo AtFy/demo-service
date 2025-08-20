@@ -21,13 +21,13 @@ public class KafkaConsumerService : BackgroundService
     }
 
     private const int WORKERS_COUNT = 3;
-    
+
     private readonly IKafkaConsumerClient<Ignore, string> _client;
-    private readonly BlockingCollection<ConsumeResult<Ignore, string>> _processingQueue = new(1000);
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _commitQueue = new(1000);
+    private readonly IDtoMapper _dtoMapper;
+    private readonly BlockingCollection<ConsumeResult<Ignore, string>> _processingQueue = new(1000);
 
     private readonly IUseCaseExecutor _useCaseExecutor;
-    private readonly IDtoMapper _dtoMapper;
 
 
     /// <inheritdoc />
@@ -44,10 +44,7 @@ public class KafkaConsumerService : BackgroundService
             while (!stoppingToken.IsCancellationRequested)
             {
                 var consumeResult = await _client.Consume(stoppingToken);
-                if (consumeResult is not null)
-                {
-                    _processingQueue.Add(consumeResult, stoppingToken);
-                }
+                if (consumeResult is not null) _processingQueue.Add(consumeResult, stoppingToken);
             }
         }
         finally
@@ -65,14 +62,13 @@ public class KafkaConsumerService : BackgroundService
     private async Task WorkerLoop(int workerId, CancellationToken stoppingToken)
     {
         foreach (var consumeResult in _processingQueue.GetConsumingEnumerable(stoppingToken))
-        {
             try
             {
                 // TODO: logging.
                 Console.WriteLine($"[Worker {workerId}] {consumeResult.Message.Value}");
 
                 var chat = await _dtoMapper.ConvertToModel(consumeResult);
-                await _useCaseExecutor.Execute<IConsumeRecordUseCase, Domain.Models.Chat, Unit>(chat);
+                await _useCaseExecutor.Execute<IConsumeRecordUseCase, Chat, Unit>(chat);
 
                 _commitQueue.Add(consumeResult, stoppingToken);
             }
@@ -80,14 +76,11 @@ public class KafkaConsumerService : BackgroundService
             {
                 Console.WriteLine($"Processing exception {consumeResult.Message}\n{ex.Message}");
             }
-        }
     }
-    
+
     private async Task CommitLoop(CancellationToken stoppingToken)
     {
         foreach (var consumeResult in _commitQueue.GetConsumingEnumerable(stoppingToken))
-        {
             await _client.Commit(consumeResult);
-        }
     }
 }

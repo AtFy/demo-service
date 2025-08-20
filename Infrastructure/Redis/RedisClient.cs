@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Infrastructure.Redis;
+using Domain.Models;
 using Infrastructure.Dto;
 using Infrastructure.Dto.DtoMappers.Interfaces;
 using Microsoft.Extensions.Caching.Distributed;
@@ -15,7 +16,6 @@ public class RedisClient : IRedisClient
     }
 
     private readonly IDistributedCache _cache;
-    private readonly IDtoMapper _dtoMapper;
 
     // TODO: Possibly move to config.
     private readonly DistributedCacheEntryOptions _cacheEntryOptions = new()
@@ -23,21 +23,20 @@ public class RedisClient : IRedisClient
         AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
     };
 
+    private readonly IDtoMapper _dtoMapper;
+
     /// <inheritdoc />
-    public async Task<Domain.Models.Chat?> TryGetRecord(long id)
+    public async Task<Chat?> TryGetRecord(long id)
     {
         var recordValue = await _cache.GetStringAsync(id.ToString());
-        if (recordValue is null)
-        {
-            return null;
-        }
-        
+        if (recordValue is null) return null;
+
         var redisRecordDto = new RedisChatRecordDto(id, recordValue);
         return await _dtoMapper.ConvertToModel(redisRecordDto);
     }
 
     /// <inheritdoc />
-    public async Task AddRecord(Domain.Models.Chat chat)
+    public async Task AddRecord(Chat chat)
     {
         var redisRecordDto = await _dtoMapper.ConvertToDto(chat);
 

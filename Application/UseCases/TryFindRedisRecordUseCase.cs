@@ -14,5 +14,8 @@ public class TryFindRedisRecordUseCase : ITryFindRedisRecordUseCase
     private readonly IRedisClient _redisClient;
 
     /// <inheritdoc />
-    public async Task<Chat?> Execute(long request) => await _redisClient.TryGetRecord(request);
+    public async Task<Chat?> Execute(long request)
+    {
+        return await _redisClient.TryGetRecord(request);
+    }
 }

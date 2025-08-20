@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using Infrastructure.MariaDB.Entities;
+﻿using Infrastructure.MariaDB.Entities;
 
 namespace Infrastructure;
 
-public partial class RunningTemplate
+public class RunningTemplate
 {
     public int Id { get; set; }
 

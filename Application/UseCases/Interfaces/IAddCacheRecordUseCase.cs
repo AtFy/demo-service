@@ -4,5 +4,4 @@ namespace Application.UseCases.Interfaces;
 
 public interface IAddCacheRecordUseCase : IUseCase<Chat, Unit>
 {
-    
 }

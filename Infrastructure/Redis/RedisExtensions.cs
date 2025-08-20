@@ -1,14 +1,12 @@
-﻿using System.Text;
-using System.Text.Unicode;
-using Infrastructure.Dto;
+﻿using Infrastructure.Dto;
 using Microsoft.Extensions.Caching.Distributed;
 
 namespace Infrastructure.Redis;
 
 public static class RedisExtensions
 {
-    public static async Task SetAsync(this IDistributedCache cache, 
-        RedisChatRecordDto dto, 
+    public static async Task SetAsync(this IDistributedCache cache,
+        RedisChatRecordDto dto,
         DistributedCacheEntryOptions options)
     {
         var key = dto.Id.ToString();

@@ -1,6 +1,6 @@
 ﻿namespace Infrastructure.MariaDB.Entities;
 
-public partial class Chat
+public class Chat
 {
     public string Id { get; set; } = null!;
 

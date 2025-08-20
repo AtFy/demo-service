@@ -14,5 +14,8 @@ public class TryFindDatabaseRecordUseCase : ITryFindDatabaseRecordUseCase
     private readonly IDatabaseClient _db;
 
     /// <inheritdoc />
-    public async Task<Chat?> Execute(long request) => await _db.TryGetChatRecord(request);
+    public async Task<Chat?> Execute(long request)
+    {
+        return await _db.TryGetChatRecord(request);
+    }
 }

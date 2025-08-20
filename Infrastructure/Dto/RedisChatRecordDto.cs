@@ -15,7 +15,7 @@ public class RedisChatRecordDto
         Id = id;
         IsBumped = isBumped;
     }
-    
+
     public long Id { get; init; }
 
     public bool IsBumped { get; init; }

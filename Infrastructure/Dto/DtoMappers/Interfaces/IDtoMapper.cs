@@ -1,16 +1,16 @@
 ﻿using Confluent.Kafka;
-using Infrastructure.MariaDB.Entities;
+using Domain.Models;
 
 namespace Infrastructure.Dto.DtoMappers.Interfaces;
 
 public interface IDtoMapper
 {
     // TODO: Generic realization probably.
-    public Task<Domain.Models.Chat> ConvertToModel(ConsumeResult<Ignore, string> dto);
+    public Task<Chat> ConvertToModel(ConsumeResult<Ignore, string> dto);
 
-    public Task<Domain.Models.Chat> ConvertToModel(RedisChatRecordDto dto);
-    
-    public Task<Domain.Models.Chat> ConvertToModel(Chat dto);
+    public Task<Chat> ConvertToModel(RedisChatRecordDto dto);
 
-    public Task<RedisChatRecordDto> ConvertToDto(Domain.Models.Chat model);
+    public Task<Chat> ConvertToModel(MariaDB.Entities.Chat dto);
+
+    public Task<RedisChatRecordDto> ConvertToDto(Chat model);
 }

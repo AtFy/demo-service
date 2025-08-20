@@ -10,9 +10,9 @@ public class ConsumeRecordUseCase : IConsumeRecordUseCase
     {
         _useCaseExecutor = useCaseExecutor;
     }
-    
+
     private readonly IUseCaseExecutor _useCaseExecutor;
-    
+
     /// <inheritdoc />
     public async Task<Unit> Execute(Chat request)
     {
@@ -22,14 +22,14 @@ public class ConsumeRecordUseCase : IConsumeRecordUseCase
         if (foundChat is null)
         {
             await _useCaseExecutor
-                .Execute<IAddCacheRecordUseCase, Chat, Unit>(new Chat(){Id = request.Id});
+                .Execute<IAddCacheRecordUseCase, Chat, Unit>(new Chat { Id = request.Id });
             return Unit.Value;
         }
 
         await _useCaseExecutor
             .Execute<ICancelBumpUseCase, Chat, Unit>(foundChat);
         await foundChat.CancelBump();
-        
+
         await _useCaseExecutor
             .Execute<IAddCacheRecordUseCase, Chat, Unit>(foundChat);
         return Unit.Value;

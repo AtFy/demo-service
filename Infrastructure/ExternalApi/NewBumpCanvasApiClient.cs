@@ -13,9 +13,10 @@ public class NewBumpCanvasApiClient : INewBumpCanvasApiClient
         _httpClientFactory = httpClientFactory;
     }
 
-    private readonly INewBumpCanvasApiClientRequestProducer _requestProducer;
     private readonly IHttpClientFactory _httpClientFactory;
-    
+
+    private readonly INewBumpCanvasApiClientRequestProducer _requestProducer;
+
     /// <inheritdoc />
     public async Task CancelBump(long chatId)
     {
@@ -24,10 +25,7 @@ public class NewBumpCanvasApiClient : INewBumpCanvasApiClient
         var request = await _requestProducer.CreateRequestCancelBump(chatId);
 
         var response = await httpClient.SendAsync(request);
-        
-        if (!response.IsSuccessStatusCode)
-        {
-            throw new CanvasApiException(response.StatusCode);
-        }
+
+        if (!response.IsSuccessStatusCode) throw new CanvasApiException(response.StatusCode);
     }
 }

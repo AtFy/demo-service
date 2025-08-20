@@ -8,14 +8,14 @@ public class KafkaConsumerClient<TKey, TValue> : IKafkaConsumerClient<TKey, TVal
     public KafkaConsumerClient(IConsumer<TKey, TValue> consumer)
     {
         _consumer = consumer;
-        
+
         _consumer.Subscribe(INTERCOM_MESSAGES_TOPIC);
     }
-    
+
     private const string INTERCOM_MESSAGES_TOPIC = "intercom-messages-topic";
-    
+
     private readonly IConsumer<TKey, TValue> _consumer;
-    
+
     /// <inheritdoc />
     public Task<ConsumeResult<TKey, TValue>?> Consume(CancellationToken cts)
     {
@@ -44,7 +44,7 @@ public class KafkaConsumerClient<TKey, TValue> : IKafkaConsumerClient<TKey, TVal
             // TODO: Add logging.
             Console.WriteLine($"Commit Error\nReason: {ex.Error.Reason}");
         }
-        
+
         return Task.CompletedTask;
     }
 
@@ -54,8 +54,10 @@ public class KafkaConsumerClient<TKey, TValue> : IKafkaConsumerClient<TKey, TVal
         _consumer.Close();
         return Task.CompletedTask;
     }
-    
+
     /// <inheritdoc />
-    public void Dispose() => _consumer.Dispose();
-    
+    public void Dispose()
+    {
+        _consumer.Dispose();
+    }
 }

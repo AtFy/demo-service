@@ -16,17 +16,14 @@ public class DatabaseClient : IDatabaseClient
     }
 
     private readonly IChatRepository _chatRepository;
-    
+
     private readonly IDtoMapper _dtoMapper;
 
     /// <inheritdoc />
     public async Task<Chat?> TryGetChatRecord(long id)
     {
         var databaseRecord = await _chatRepository.TryGetChatRecord(id);
-        if (databaseRecord is null)
-        {
-            return null;
-        }
+        if (databaseRecord is null) return null;
 
         return await _dtoMapper.ConvertToModel(databaseRecord);
     }

@@ -4,7 +4,7 @@ using Domain.Models;
 
 namespace Application.UseCases;
 
-public class CancelBumpUseCase : ICancelBumpUseCase 
+public class CancelBumpUseCase : ICancelBumpUseCase
 {
     public CancelBumpUseCase(INewBumpCanvasApiClient api)
     {
@@ -12,8 +12,8 @@ public class CancelBumpUseCase : ICancelBumpUseCase
     }
 
     private readonly INewBumpCanvasApiClient _api;
-    
-    
+
+
     /// <inheritdoc />
     public async Task<Unit> Execute(Chat request)
     {

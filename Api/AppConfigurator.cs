@@ -7,7 +7,6 @@ using Application.Interfaces.Infrastructure.UseCaseExecutors;
 using Application.UseCases;
 using Application.UseCases.Interfaces;
 using Confluent.Kafka;
-using Infrastructure;
 using Infrastructure.Dto.DtoMappers;
 using Infrastructure.Dto.DtoMappers.Interfaces;
 using Infrastructure.ExternalApi;
@@ -20,12 +19,10 @@ using Infrastructure.MariaDB.Repositories;
 using Infrastructure.Redis;
 using Infrastructure.Services;
 using Infrastructure.UseCaseExecutors;
-using Microsoft.AspNetCore.Mvc.TagHelpers.Cache;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Extensions.Http;
-using Chat = Domain.Models.Chat;
 
 namespace Api;
 
@@ -36,13 +33,13 @@ public static class AppConfigurator
         var builder = WebApplication.CreateBuilder();
 
         // builder.Services.AddControllers();
-        
+
         builder
             .RegisterUseCaseExecutor()
             .RegisterUseCases()
             .RegisterInfrastructure()
             .RegisterMappers();
-        
+
         return builder.Build();
     }
 
@@ -52,45 +49,48 @@ public static class AppConfigurator
 
         return builder;
     }
-    
+
     private static WebApplicationBuilder RegisterUseCaseExecutor(this WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<IUseCaseExecutor, UseCaseExecutor>();
-        
+
         return builder;
     }
 
     private static WebApplicationBuilder RegisterUseCases(this WebApplicationBuilder builder)
     {
         builder.Services.AddScoped<IConsumeRecordUseCase, ConsumeRecordUseCase>();
-        
+
         builder.Services.AddScoped<ICancelBumpUseCase, CancelBumpUseCase>();
-        
+
         builder.Services.AddScoped<ITryFindRecordUseCase, TryFindRecordUseCase>();
         builder.Services.AddScoped<ITryFindRedisRecordUseCase, TryFindRedisRecordUseCase>();
         builder.Services.AddScoped<ITryFindDatabaseRecordUseCase, TryFindDatabaseRecordUseCase>();
-        
+
         builder.Services.AddScoped<IAddCacheRecordUseCase, AddCacheRecordUseCase>();
 
         return builder;
     }
 
-    private static WebApplicationBuilder RegisterInfrastructure(this WebApplicationBuilder builder) => builder
-        .RegisterHttpClient()
-        .RegisterMariaDb()
-        .RegisterRedis()
-        .RegisterServices()
-        .RegisterApiClients();
-    
+    private static WebApplicationBuilder RegisterInfrastructure(this WebApplicationBuilder builder)
+    {
+        return builder
+            .RegisterHttpClient()
+            .RegisterMariaDb()
+            .RegisterRedis()
+            .RegisterServices()
+            .RegisterApiClients();
+    }
+
 
     private static WebApplicationBuilder RegisterHttpClient(this WebApplicationBuilder builder)
     {
         builder.Services.AddHttpClient(Options.DefaultName)
             .AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError()
-                .WaitAndRetryAsync(retryCount: 5, 
-                    sleepDurationProvider: (retryAttempt ) => 
+                .WaitAndRetryAsync(5,
+                    retryAttempt =>
                         // Makes pause 5 sec longer on every retry attempt.
-                        TimeSpan.FromSeconds(retryAttempt) + TimeSpan.FromSeconds(5))) 
+                        TimeSpan.FromSeconds(retryAttempt) + TimeSpan.FromSeconds(5)))
             .ConfigurePrimaryHttpMessageHandler(() =>
             {
                 var handler = new HttpClientHandler();
@@ -124,7 +124,7 @@ public static class AppConfigurator
     private static WebApplicationBuilder RegisterServices(this WebApplicationBuilder builder)
     {
         builder.Services.AddHostedService<KafkaConsumerService>();
-        
+
         return builder;
     }
 
@@ -133,7 +133,7 @@ public static class AppConfigurator
         var kafkaSettings = builder.Configuration.GetSection("Kafka").Get<KafkaSettings>()
                             ?? throw new ConfigurationException("Kafka");
 
-        var producerConfig = new ConsumerConfig()
+        var producerConfig = new ConsumerConfig
         {
             BootstrapServers = kafkaSettings.BootstrapServers,
             GroupId = kafkaSettings.GroupId,
@@ -144,7 +144,7 @@ public static class AppConfigurator
         var consumer = new ConsumerBuilder<Ignore, string>(producerConfig).Build();
 
         builder.Services.AddSingleton(consumer);
-        
+
         builder.Services.AddScoped<IKafkaConsumerClient<Ignore, string>, KafkaConsumerClient<Ignore, string>>();
 
         return builder;
@@ -153,19 +153,22 @@ public static class AppConfigurator
     private static WebApplicationBuilder RegisterMariaDb(this WebApplicationBuilder builder)
     {
         var connectionString = GetDbConnectionString();
-        
+
         builder.Services.AddDbContext<NewBumpContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
         builder.Services.AddScoped<IDatabaseClient, DatabaseClient>();
-        
+
         builder.Services.AddScoped<IChatRepository, ChatRepository>();
 
         return builder;
     }
 
-    private static string GetDbConnectionString() =>
-        Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.User)
-        ?? Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.Process)
-        ?? throw new Exception(); // TODO: Implemetation.
+    private static string GetDbConnectionString()
+    {
+        return Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.User)
+               ?? Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.Process)
+               ?? throw new Exception();
+        // TODO: Implemetation.
+    }
 }

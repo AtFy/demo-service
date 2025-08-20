@@ -8,41 +8,47 @@ public class Chat
         Finished,
         PendingFinish
     }
-    
+
     public long Id { get; init; }
-    
-    public DateTime? NextActionTime { get; private set; } = null;
 
-    public Guid? NextActionId { get; private set; } = null;
+    public DateTime? NextActionTime { get; private set; }
 
-    public State? CurrentState { get; private set; } = null;
+    public Guid? NextActionId { get; private set; }
 
-    public int? RunningTemplateId { get; private set; } = null;
+    public State? CurrentState { get; private set; }
 
-    public int? TemplateId { get; private set; } = null;
+    public int? RunningTemplateId { get; private set; }
 
-    public bool IsBumped() => CurrentState == State.InProgress;
+    public int? TemplateId { get; private set; }
 
-    public bool IsFullState() => !IsBumped() || (TemplateId is not null 
-                                                 && RunningTemplateId is not null 
-                                                 && CurrentState is not null 
-                                                 && NextActionId is not null 
-                                                 && NextActionTime is not null);
+    public bool IsBumped()
+    {
+        return CurrentState == State.InProgress;
+    }
+
+    public bool IsFullState()
+    {
+        return !IsBumped() || (TemplateId is not null
+                               && RunningTemplateId is not null
+                               && CurrentState is not null
+                               && NextActionId is not null
+                               && NextActionTime is not null);
+    }
 
     public Task CancelBump()
     {
         NextActionTime = null;
         NextActionId = null;
-        
+
         RunningTemplateId = null;
         TemplateId = null;
-        
+
         CurrentState = State.Finished;
-        
+
         return Task.CompletedTask;
     }
 
-    public Task StartBump(DateTime nextActionTime, 
+    public Task StartBump(DateTime nextActionTime,
         Guid nextActionId,
         int runningTemplateId,
         int templateId)
@@ -51,7 +57,7 @@ public class Chat
 
         NextActionId = nextActionId;
         NextActionTime = nextActionTime;
-        
+
         RunningTemplateId = runningTemplateId;
         TemplateId = templateId;
 

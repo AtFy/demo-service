@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿namespace Infrastructure;
 
-namespace Infrastructure;
-
-public partial class Template
+public class Template
 {
     public int Id { get; set; }
 

@@ -12,7 +12,7 @@ public class AddCacheRecordUseCase : IAddCacheRecordUseCase
     }
 
     private readonly IRedisClient _redisClient;
-    
+
     /// <inheritdoc />
     public async Task<Unit> Execute(Chat request)
     {

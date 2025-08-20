@@ -4,5 +4,4 @@ namespace Application.UseCases.Interfaces;
 
 public interface ITryFindRecordUseCase : IUseCase<long, Chat?>
 {
-    
 }
