@@ -29,6 +29,5 @@ public class NewBumpCanvasApiClient : INewBumpCanvasApiClient
         {
             throw new CanvasApiException(response.StatusCode);
         }
-        throw new NotImplementedException();
     }
 }

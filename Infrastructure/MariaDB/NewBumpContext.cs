@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Infrastructure.MariaDB.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.MariaDB;
 

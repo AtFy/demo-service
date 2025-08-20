@@ -1,13 +1,18 @@
-﻿using Application.UseCases.Interfaces;
+﻿using Application.Interfaces.Infrastructure.Redis;
+using Application.UseCases.Interfaces;
 using Domain.Models;
 
 namespace Application.UseCases;
 
 public class TryFindRedisRecordUseCase : ITryFindRedisRecordUseCase
 {
-    /// <inheritdoc />
-    public async Task<Chat?> Execute(long request)
+    public TryFindRedisRecordUseCase(IRedisClient redisClient)
     {
-        throw new NotImplementedException();
+        _redisClient = redisClient;
     }
+
+    private readonly IRedisClient _redisClient;
+
+    /// <inheritdoc />
+    public async Task<Chat?> Execute(long request) => await _redisClient.TryGetRecord(request);
 }

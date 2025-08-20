@@ -11,9 +11,9 @@ public class NewBumpCanvasApiClientRequestProducer : INewBumpCanvasApiClientRequ
         CancelBump
     }
 
-    private readonly Dictionary<CanvasApiEndpoint, Func<string, string>> CanvasApiEndpointUrls = new()
+    private readonly Dictionary<CanvasApiEndpoint, Func<string?, string>> CanvasApiEndpointUrls = new()
     {
-        { CanvasApiEndpoint.CancelBump, (id) => throw new NotImplementedException() }
+        { CanvasApiEndpoint.CancelBump, (id ) => "http://newbump-core:8681/api/app/update"}
     };
 
     private readonly Dictionary<string, string> CanvasApiHeaders = new()
@@ -25,13 +25,17 @@ public class NewBumpCanvasApiClientRequestProducer : INewBumpCanvasApiClientRequ
     public async Task<HttpRequestMessage> CreateRequestCancelBump(long chatId)
     {
         var request = new HttpRequestMessage(HttpMethod.Post,
-            requestUri: CanvasApiEndpointUrls[CanvasApiEndpoint.CancelBump](""));
+            requestUri: CanvasApiEndpointUrls[CanvasApiEndpoint.CancelBump](null));
 
         await AddHeaders(request);
 
         var jsonRequestContent = JsonSerializer.Serialize(new
         {
-            add body here
+            component_id = "cancel-bump",
+            conversation = new
+            {
+                id = chatId.ToString()
+            }
         });
 
         request.Content = new StringContent(

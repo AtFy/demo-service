@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Infrastructure;
+﻿namespace Infrastructure.MariaDB.Entities;
 
 public partial class Chat
 {

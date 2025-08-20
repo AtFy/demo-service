@@ -1,13 +1,18 @@
-﻿using Application.UseCases.Interfaces;
+﻿using Application.Interfaces.Infrastructure.MariaDB;
+using Application.UseCases.Interfaces;
 using Domain.Models;
 
 namespace Application.UseCases;
 
 public class TryFindDatabaseRecordUseCase : ITryFindDatabaseRecordUseCase
 {
-    /// <inheritdoc />
-    public async Task<Chat?> Execute(long request)
+    public TryFindDatabaseRecordUseCase(IDatabaseClient db)
     {
-        throw new NotImplementedException();
+        _db = db;
     }
+
+    private readonly IDatabaseClient _db;
+
+    /// <inheritdoc />
+    public async Task<Chat?> Execute(long request) => await _db.TryGetChatRecord(request);
 }
