@@ -5,6 +5,7 @@ using Confluent.Kafka;
 using Domain.Models;
 using Infrastructure.Dto.DtoMappers.Interfaces;
 using Infrastructure.Kafka.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace Infrastructure.Services;
@@ -12,23 +13,20 @@ namespace Infrastructure.Services;
 public class KafkaConsumerService : BackgroundService
 {
     public KafkaConsumerService(IKafkaConsumerClient<Ignore, string> client,
-        IUseCaseExecutor useCaseExecutor,
-        IDtoMapper dtoMapper)
+        IServiceScopeFactory scopeFactory)
     {
         _client = client;
-        _useCaseExecutor = useCaseExecutor;
-        _dtoMapper = dtoMapper;
+        _scopeFactory = scopeFactory;
     }
 
     private const int WORKERS_COUNT = 3;
 
+    private readonly IServiceScopeFactory _scopeFactory;
+
     private readonly IKafkaConsumerClient<Ignore, string> _client;
+    
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _commitQueue = new(1000);
-    private readonly IDtoMapper _dtoMapper;
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _processingQueue = new(1000);
-
-    private readonly IUseCaseExecutor _useCaseExecutor;
-
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -64,11 +62,14 @@ public class KafkaConsumerService : BackgroundService
         foreach (var consumeResult in _processingQueue.GetConsumingEnumerable(stoppingToken))
             try
             {
+                var scope = _scopeFactory.CreateScope();
+                var dtoMapper = scope.ServiceProvider.GetRequiredService<IDtoMapper>();
+                var useCaseExecutor = scope.ServiceProvider.GetRequiredService<IUseCaseExecutor>();
                 // TODO: logging.
                 Console.WriteLine($"[Worker {workerId}] {consumeResult.Message.Value}");
 
-                var chat = await _dtoMapper.ConvertToModel(consumeResult);
-                await _useCaseExecutor.Execute<IConsumeRecordUseCase, Chat, Unit>(chat);
+                var chat = await dtoMapper.ConvertToModel(consumeResult);
+                await useCaseExecutor.Execute<IConsumeRecordUseCase, Chat, Unit>(chat);
 
                 _commitQueue.Add(consumeResult, stoppingToken);
             }

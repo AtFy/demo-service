@@ -79,7 +79,8 @@ public static class AppConfigurator
             .RegisterMariaDb()
             .RegisterRedis()
             .RegisterServices()
-            .RegisterApiClients();
+            .RegisterApiClients()
+            .RegisterKafkaClient();
     }
 
 
@@ -109,6 +110,7 @@ public static class AppConfigurator
         });
 
         builder.Services.AddScoped<IRedisClient, RedisClient>();
+        //MOCK: builder.Services.AddScoped<IRedisClient, MockRedisClient>();
 
         return builder;
     }
@@ -145,7 +147,8 @@ public static class AppConfigurator
 
         builder.Services.AddSingleton(consumer);
 
-        builder.Services.AddScoped<IKafkaConsumerClient<Ignore, string>, KafkaConsumerClient<Ignore, string>>();
+        builder.Services.AddSingleton<IKafkaConsumerClient<Ignore, string>, KafkaConsumerClient<Ignore, string>>();
+        //MOCK: builder.Services.AddSingleton<IKafkaConsumerClient<Ignore, string>, MockKafkaConsumerClient>();
 
         return builder;
     }
@@ -158,6 +161,7 @@ public static class AppConfigurator
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
         builder.Services.AddScoped<IDatabaseClient, DatabaseClient>();
+        //MOCK: builder.Services.AddScoped<IDatabaseClient, MockDatabaseClient>();
 
         builder.Services.AddScoped<IChatRepository, ChatRepository>();
 
@@ -166,9 +170,8 @@ public static class AppConfigurator
 
     private static string GetDbConnectionString()
     {
-        return Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.User)
-               ?? Environment.GetEnvironmentVariable("", EnvironmentVariableTarget.Process)
-               ?? throw new Exception();
-        // TODO: Implemetation.
+        return Environment.GetEnvironmentVariable("NEW_BUMP_DATABASE", EnvironmentVariableTarget.User)
+               ?? Environment.GetEnvironmentVariable("NEW_BUMP_DATABASE", EnvironmentVariableTarget.Process)
+               ?? throw new ConfigurationException("ENV.NEW_BUMP_DATABASE");
     }
 }
