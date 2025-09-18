@@ -48,6 +48,9 @@ public class NewBumpCanvasApiClientRequestProducer : INewBumpCanvasApiClientRequ
 
     private async Task AddHeaders(HttpRequestMessage request)
     {
-        foreach (var header in CanvasApiHeaders) request.Headers.Add(header.Key, header.Value);
+        foreach (var header in CanvasApiHeaders)
+        {
+            request.Headers.Add(header.Key, header.Value);
+        }
     }
 }

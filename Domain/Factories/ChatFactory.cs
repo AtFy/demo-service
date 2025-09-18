@@ -12,7 +12,10 @@ public static class ChatFactory
     public static Chat CreateNew(long id, bool isBumped)
     {
         var chat = new Chat { Id = id };
-        if (isBumped) chat.AsBumped();
+        if (isBumped)
+        {
+            chat.AsBumped();
+        }
 
         return chat;
     }

@@ -6,7 +6,10 @@ public static class Program
     {
         var app = AppConfigurator.Configure();
 
-        if (app.Environment.IsDevelopment()) app.MapOpenApi();
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
 
         app.UseHttpsRedirection();
         app.UseCors();

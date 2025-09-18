@@ -26,6 +26,9 @@ public class NewBumpCanvasApiClient : INewBumpCanvasApiClient
 
         var response = await httpClient.SendAsync(request);
 
-        if (!response.IsSuccessStatusCode) throw new CanvasApiException(response.StatusCode);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new CanvasApiException(response.StatusCode);
+        }
     }
 }

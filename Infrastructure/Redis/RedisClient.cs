@@ -29,7 +29,10 @@ public class RedisClient : IRedisClient
     public async Task<Chat?> TryGetRecord(long id)
     {
         var recordValue = await _cache.GetStringAsync(id.ToString());
-        if (recordValue is null) return null;
+        if (recordValue is null)
+        {
+            return null;
+        }
 
         var redisRecordDto = new RedisChatRecordDto(id, recordValue);
         return await _dtoMapper.ConvertToModel(redisRecordDto);

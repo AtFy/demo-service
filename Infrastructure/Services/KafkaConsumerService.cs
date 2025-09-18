@@ -21,12 +21,12 @@ public class KafkaConsumerService : BackgroundService
 
     private const int WORKERS_COUNT = 3;
 
-    private readonly IServiceScopeFactory _scopeFactory;
-
     private readonly IKafkaConsumerClient<Ignore, string> _client;
-    
+
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _commitQueue = new(1000);
     private readonly BlockingCollection<ConsumeResult<Ignore, string>> _processingQueue = new(1000);
+
+    private readonly IServiceScopeFactory _scopeFactory;
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -42,7 +42,10 @@ public class KafkaConsumerService : BackgroundService
             while (!stoppingToken.IsCancellationRequested)
             {
                 var consumeResult = await _client.Consume(stoppingToken);
-                if (consumeResult is not null) _processingQueue.Add(consumeResult, stoppingToken);
+                if (consumeResult is not null)
+                {
+                    _processingQueue.Add(consumeResult, stoppingToken);
+                }
             }
         }
         finally
@@ -60,6 +63,7 @@ public class KafkaConsumerService : BackgroundService
     private async Task WorkerLoop(int workerId, CancellationToken stoppingToken)
     {
         foreach (var consumeResult in _processingQueue.GetConsumingEnumerable(stoppingToken))
+        {
             try
             {
                 var scope = _scopeFactory.CreateScope();
@@ -77,11 +81,14 @@ public class KafkaConsumerService : BackgroundService
             {
                 Console.WriteLine($"Processing exception {consumeResult.Message}\n{ex.Message}");
             }
+        }
     }
 
     private async Task CommitLoop(CancellationToken stoppingToken)
     {
         foreach (var consumeResult in _commitQueue.GetConsumingEnumerable(stoppingToken))
+        {
             await _client.Commit(consumeResult);
+        }
     }
 }

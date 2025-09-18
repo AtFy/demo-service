@@ -6,5 +6,8 @@ namespace Infrastructure.MariaDB;
 public class MockDatabaseClient : IDatabaseClient
 {
     /// <inheritdoc />
-    public Task<Chat?> TryGetChatRecord(long id) => Task.FromResult((Chat)null!)!;
+    public Task<Chat?> TryGetChatRecord(long id)
+    {
+        return Task.FromResult((Chat)null!)!;
+    }
 }

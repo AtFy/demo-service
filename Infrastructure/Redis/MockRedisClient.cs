@@ -6,8 +6,14 @@ namespace Infrastructure.Redis;
 public class MockRedisClient : IRedisClient
 {
     /// <inheritdoc />
-    public Task<Chat?> TryGetRecord(long id) => Task.FromResult((Chat)null!)!;
+    public Task<Chat?> TryGetRecord(long id)
+    {
+        return Task.FromResult((Chat)null!)!;
+    }
 
     /// <inheritdoc />
-    public Task AddRecord(Chat chat) => Task.CompletedTask;
+    public Task AddRecord(Chat chat)
+    {
+        return Task.CompletedTask;
+    }
 }
